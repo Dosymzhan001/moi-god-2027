@@ -209,8 +209,8 @@ nav a{grid-auto-flow:column;justify-content:center;align-items:center;gap:11px;p
 #toast{bottom:24px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .gate{min-height:100vh;min-height:100dvh;display:grid;align-content:center;justify-items:center;gap:0;padding:24px 16px;background:linear-gradient(180deg,var(--sky),var(--sky2));overflow:hidden}
-.gate img{width:auto;height:min(46vw,230px);max-width:none}
-.gate section{width:min(100%,420px);margin:0;padding:26px 24px 24px;text-align:center}.gate h1{color:var(--ink)}.gate p{margin:10px 0 20px;color:var(--soft)}.gate .btn{width:100%}
+body:has(.gate),main:has(.gate){padding:0;margin:0}.gate img{display:block;width:auto;height:min(46vw,230px);max-width:none;-webkit-mask:linear-gradient(90deg,#0000 4%,#000 20%,#000 80%,#0000 96%);mask:linear-gradient(90deg,#0000 4%,#000 20%,#000 80%,#0000 96%)}@media(max-width:700px){.gate img{-webkit-mask:none;mask:none}}
+.gate section{width:min(100%,420px);margin:-22px 0 0;padding:26px 24px 24px;text-align:center}.gate h1{color:var(--ink)}.gate p{margin:10px 0 20px;color:var(--soft)}.gate .btn{width:100%}
 </style>
 </head>
 <body>

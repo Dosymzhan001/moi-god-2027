@@ -8,7 +8,7 @@ const cfg = window.FIREBASE || {}, view = document.querySelector('#view'), nav =
 const fire = (n, detail) => dispatchEvent(new CustomEvent(n, {detail}));
 const screen = (title, text, btn, fn) => {
   nav.hidden = true;
-  view.innerHTML = '<div class="gate"><img src="img/city.webp" alt="" width="2640" height="550"><section><h1></h1><p></p></section></div>';
+  view.innerHTML = '<div class="gate"><picture><source media="(prefers-color-scheme:dark)" srcset="img/city-n.webp"><img src="img/city.webp" alt="" width="2640" height="550"></picture><section><h1></h1><p></p></section></div>';
   view.querySelector('h1').textContent = title; view.querySelector('p').textContent = text;
   if (btn) { const b = document.createElement('button'); b.className = 'btn'; b.id = 'login'; b.textContent = btn; b.onclick = () => fn(b); view.querySelector('section').append(b); }
 };
