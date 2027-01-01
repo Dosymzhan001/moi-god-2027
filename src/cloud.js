@@ -45,14 +45,14 @@ else {
   const WHY = {'auth/popup-blocked': 'Браузер не дал открыть окно входа. Разрешите всплывающие окна и нажмите ещё раз.', 'auth/network-request-failed': 'Нет интернета. Для первого входа он нужен.', 'auth/unauthorized-domain': 'Этот адрес сайта не добавлен в настройках Firebase.'};
   const login = async b => { b.disabled = true; try { const g = new GoogleAuthProvider(); g.setCustomParameters({prompt: 'select_account'}); await signInWithPopup(auth, g); } catch (e) { b.disabled = false; const t = WHY[e.code] || (/popup-closed|cancelled/.test(e.code) ? '' : 'Войти не получилось. Попробуйте ещё раз.'); if (t) view.querySelector('p').textContent = t; } };
   const gate = t => screen('Мой 2027 год', t || 'Личный сайт. Войдите в свой аккаунт Google, чтобы открыть записи.', 'Войти через Google', login);
-  let inside = false, denied = '';
+  let inside = false, leaving = false, denied = '';
   /* выход стирает копию данных с этого устройства, поэтому сначала всё отправляем в облако */
-  const leave = async () => { if (!await Promise.race([waitForPendingWrites(fs).then(() => true, () => false), new Promise(r => setTimeout(r, 5000))])) return false; await signOut(auth); try { await terminate(fs); await clearIndexedDbPersistence(fs); } catch (e) { /* другая вкладка ещё открыта */ } location.reload(); return true; };
+  const leave = async () => { if (!await Promise.race([waitForPendingWrites(fs).then(() => true, () => false), new Promise(r => setTimeout(r, 5000))])) return false; leaving = true; await signOut(auth); try { await terminate(fs); await clearIndexedDbPersistence(fs); } catch (e) { /* другая вкладка ещё открыта */ } location.reload(); return true; };
   window.Cloud = {leave, email: () => auth.currentUser && auth.currentUser.email};
   addEventListener('cloud-error', async e => { if (e.detail && e.detail.code === 'permission-denied' && !denied) { denied = 'Этот аккаунт не подходит. Войдите в аккаунт владельца сайта.'; sessionStorage.setItem('denied', denied); await signOut(auth); } });
   onAuthStateChanged(auth, u => {
     if (u && !inside) { inside = true; nav.hidden = false; view.innerHTML = '<div class="head"><div class="wrap"><h1>Мой 2027 год</h1><p>Загружаю ваши данные…</p></div></div>'; ready(store(fs, u.uid)); fire('cloud-in'); }
-    else if (!u && inside) location.reload();
+    else if (!u && inside) { if (!leaving) location.reload(); }
     else if (!u) { let t = ''; try { t = sessionStorage.getItem('denied') || ''; sessionStorage.removeItem('denied'); } catch (e) { /* нет доступа */ } gate(t); }
   });
 }
