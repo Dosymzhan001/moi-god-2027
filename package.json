@@ -1,0 +1,1 @@
+{"name":"moi-god-2027","private":true,"scripts":{"cloud":"esbuild src/cloud.js --bundle --minify --format=iife --target=es2020 --outfile=docs/cloud.js"},"devDependencies":{"esbuild":"0.25.9","firebase":"13.5.1"}}

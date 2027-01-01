@@ -2,9 +2,12 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Мой 2027 год</title>
-<meta name="claude:search" content="Личный трекер целей на год на русском языке: задачи на сегодня, цели, мечты, привычки, финансы в тенге, дневник и заметки. Человек отмечает привычки, записывает вес, шаги, сон, тренировки, чтение, стихи, доходы, расходы и долги. В дневнике можно отметить настроение значком погоды и ответить на вопрос дня, в заметках писать текст и списки. Мягкие пастельные цвета, на главном экране объёмный 3D-город, который можно поворачивать, солнце поднимается по мере выполнения дел. Планер, habit tracker, goal tracker, бюджет.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#bfe6ee" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#173e4a" media="(prefers-color-scheme:dark)">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Мой 2027">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="img/icon-192.png"><link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap">
 <style>
 :root{color-scheme:light dark;
@@ -205,6 +208,9 @@ nav a{grid-auto-flow:column;justify-content:center;align-items:center;gap:11px;p
 .hero{height:clamp(520px,44vw,600px)}#stage{inset:60px 0 0}
 #toast{bottom:24px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.gate{min-height:100vh;min-height:100dvh;display:grid;align-content:center;justify-items:center;gap:0;padding:24px 16px;background:linear-gradient(180deg,var(--sky),var(--sky2));overflow:hidden}
+.gate img{width:auto;height:min(46vw,230px);max-width:none}
+.gate section{width:min(100%,420px);margin:0;padding:26px 24px 24px;text-align:center}.gate h1{color:var(--ink)}.gate p{margin:10px 0 20px;color:var(--soft)}.gate .btn{width:100%}
 </style>
 </head>
 <body>
@@ -213,6 +219,8 @@ nav a{grid-auto-flow:column;justify-content:center;align-items:center;gap:11px;p
 <main id="view"><div class="head"><div class="wrap"><h1>Мой 2027 год</h1><p>Загружаю ваши данные…</p></div></div></main>
 <dialog id="sheet" aria-labelledby="sheett"></dialog>
 <div id="toast" role="status" hidden></div>
+<script src="config.js"></script>
+<script src="cloud.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

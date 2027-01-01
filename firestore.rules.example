@@ -1,0 +1,12 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Данные видит и меняет только владелец. Вместо слова в кавычках ниже впишите свою почту Google.
+    match /users/{uid}/{document=**} {
+      allow read, write: if request.auth != null
+        && request.auth.uid == uid
+        && request.auth.token.email == 'ПОЧТА'
+        && request.auth.token.email_verified;
+    }
+  }
+}

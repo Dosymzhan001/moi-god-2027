@@ -3,7 +3,7 @@
   "private": true,
   "description": "3D-город и предметы для сайта",
   "scripts": {
-    "city": "esbuild city.js --bundle --minify --format=iife --outfile=../site/city.js",
+    "city": "esbuild city.js --bundle --minify --format=iife --outfile=../docs/city.js",
     "render": "esbuild render.js --bundle --minify --format=iife --outfile=render.bundle.js && node shoot.js 64"
   },
   "dependencies": { "three": "0.180.0" },

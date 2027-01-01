@@ -282,7 +282,7 @@ ${order(S.jars).map(j => { const v = jar(j.id); return `<div class="cat" style="
 <section><div class="sech"><h2>Записи за месяц</h2></div>${list.length ? list.slice(0, S.more ? 999 : 25).map(t => `<button class="txn" data-a="form" data-k="tx" data-id="${esc(t.id)}"><span>${esc(txName(t))}<br><small>${dm(t.date)}${t.note ? ', ' + esc(t.note) : ''}</small></span><span class="num">${t.type === 'income' || t.type === 'take' ? '+' : '−'}${kzt(t.amount)}</span></button>`).join('') + (list.length > 25 && !S.more ? '<button class="btn t" data-a="more">Показать все</button>' : '') : '<p class="empty">Записей пока нет. Начните с зарплаты и сегодняшних расходов.</p>'}</section>
 <section><div class="sech"><h2>Итоги ${y} года</h2></div>${yr.length ? `<div class="scroll" tabindex="0"><table><thead><tr><th>Тыс. ₸</th><th>Доход</th><th>Расход</th><th>Долги</th><th>Отлож.</th></tr></thead><tbody>${yr.map(r => `<tr><td>${MN[+r[0].slice(5) - 1]}</td>${r.slice(1).map(x => `<td>${nf(x / 1000)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '<p class="empty">Итоги появятся после первых записей.</p>'}</section>
 </div></div>
-<footer><button class="btn q" data-a="backup" id="bk"${S.dl ? '' : ' hidden'}>Скачать копию данных</button></footer></div>`;
+<footer><div class="row" style="flex-wrap:wrap"><button class="btn q" data-a="backup" id="bk"${S.dl ? '' : ' hidden'}>Скачать копию данных</button>${S.db.load ? '<button class="btn q" data-a="restore" id="rs">Загрузить копию</button><button class="btn t" data-a="leave" id="out">Выйти</button>' : ''}</div>${window.Cloud ? `<p class="s" style="margin:12px 0 0">Вы вошли как ${esc(Cloud.email() || '')}</p>` : ''}</footer></div>`;
 }
 
 /* ---------- записи: дневник и заметки ---------- */
@@ -427,7 +427,7 @@ function charts() {
 const TABS = [['today', 'Сегодня', 'sun', vToday], ['goals', 'Цели', 'flag', vGoals], ['dreams', 'Мечты', 'star', vDreams], ['habits', 'Привычки', 'grid', vHabits], ['money', 'Финансы', 'coin', vMoney], ['diary', 'Записи', 'book', vRec]];
 /* soft: перерисовка из-за новых данных. Она не трогает поле, в котором человек пишет, и не мешает нажатию */
 let raf = 0, hard = false, late = false, down = false, held = false, route0 = '';
-const render = soft => { if (soft !== true) hard = true; if (down) { held = true; return; } if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(); }); };
+const render = soft => { if (!S.db) return; if (soft !== true) hard = true; if (down) { held = true; return; } if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(); }); };
 const release = () => { down = false; if (held) { held = false; render(true); } };
 addEventListener('pointerdown', () => { down = true; }, true);
 addEventListener('click', () => setTimeout(release, 0), true);
@@ -556,6 +556,19 @@ const A = {
   notetask: () => { const n = live('notes', S.note), t = (n.title || '').trim() || (n.text || '').trim().split('\n')[0]; if (!t) return toast('Сначала напишите что-нибудь'); openForm('task', {title: t.slice(0, 140)}); },
   item: d => { const n = live('notes', S.note); edit('notes', S.note, {items: n.items.map((x, i) => i === +d.n ? {...x, d: !x.d} : x)}, true); render(); },
   itemdel: d => { const n = live('notes', S.note), old = n.items, id = S.note; edit('notes', id, {items: old.filter((x, i) => i !== +d.n)}, true); render(); toast('Пункт убран', () => { edit('notes', id, {items: old}, true); render(); }); },
+  restore: () => {
+    const f = document.createElement('input'); f.type = 'file'; f.accept = '.json,application/json'; f.id = 'rsf'; f.hidden = true; document.body.append(f);
+    f.onchange = async () => {
+      const file = f.files[0]; f.remove(); if (!file) return;
+      let list; try { list = unpack(JSON.parse(await file.text())); } catch (e) { list = []; }
+      if (!list.length) return toast('Это не копия данных сайта');
+      if (S.goals.length && !confirm('Записей в файле: ' + list.length + '. Записи с теми же номерами заменятся данными из файла, остальные останутся. Загрузить?')) return;
+      toast('Загружаю…');
+      try { await S.db.load(list); toast('Загружено записей: ' + list.length); } catch (e) { toast('Не загрузилось. Проверьте интернет и повторите'); }
+    };
+    f.click();
+  },
+  leave: async () => { flushAll(); if (!await Cloud.leave()) toast('Есть записи, которые ещё не ушли в облако. Подключитесь к интернету и повторите'); },
   backup: async () => { const o = {}; for (const c of COL) o[c] = S[c]; try { await S.dl.save({filename: 'moi-god-' + today() + '.json', data: new Blob([JSON.stringify(o, null, 1)], {type: 'application/json'})}); } catch (e) { toast('Копия не скачана'); } }
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) { e.preventDefault(); A[b.dataset.a](b.dataset, b); } });
@@ -574,25 +587,30 @@ document.addEventListener('keydown', e => {
 document.addEventListener('focusout', e => { if (e.target.closest && e.target.closest('[data-live]')) { flushAll(); if (late) { late = false; render(true); } } });
 document.addEventListener('visibilitychange', () => { if (document.hidden) flushAll(); });
 addEventListener('pagehide', flushAll);
-addEventListener('hashchange', route);
+addEventListener('hashchange', () => S.db && route());
 const ro = new ResizeObserver(() => charts()); ro.observe($('#view'));
 /* страница может быть открыта с вечера: утром переходим на новый день */
 const tick = () => { const t = today(); if (t !== S.day0) { if (S.date === S.day0) S.date = t; if (S.week === mon(S.day0)) S.week = mon(t); if (S.month === S.day0.slice(0, 7)) S.month = t.slice(0, 7); if (S.dd === S.day0 && S.tab !== 'diary') { S.dd = t; S.cm = t.slice(0, 7); } S.day0 = t; render(true); } };
 document.addEventListener('visibilitychange', tick); setInterval(tick, 60000);
 
+/* копия данных: {раздел: [{id, …}]} */
+const unpack = o => COL.flatMap(c => (Array.isArray(o[c]) ? o[c] : []).filter(x => x && typeof x.id === 'string' && x.id && !x.id.includes('/')).map(({id, ...d}) => [c + '/' + id, d]));
+
 /* ---------- запуск ---------- */
 const note = t => { $('#notet').textContent = t || ''; $('#note').hidden = !t; };
+const OFF = 'Нет интернета. Можно писать дальше: записи хранятся на этом устройстве и уйдут в облако, когда связь появится.';
 async function start(st) {
   if (st && st.s) Object.assign(S, st.s);
   if (st && st.e) edits = {...st.e};
   if (st && st.h && location.hash.slice(1) !== st.h) location.hash = st.h;
-  route();
+  if (!window.FIREBASE) route();
   const use = n => window.claude && window.claude.use ? window.claude.use(n).catch(() => null) : Promise.resolve(null);
   use('downloads').then(d => { S.dl = d; render(true); });
   const db = await use('db');
   if (!db) { $('#view').innerHTML = '<div class="head"><div class="wrap"><h1>Мой 2027 год</h1><p>Данные не открылись. Войдите в свой аккаунт Claude и обновите страницу.</p></div></div>'; return; }
-  S.db = db; flushAll();
-  const t = setTimeout(() => note('Нет связи с хранилищем. Показываю последние сохранённые данные, если они есть.'), 10000);
+  S.db = db; if (window.FIREBASE) route(); flushAll();
+  const t = setTimeout(() => note(OFF), 10000);
+  addEventListener('offline', () => note(OFF)); addEventListener('online', () => note(''));
   let again = st && st.form;
   for (const c of COL) db.collection(c).onSnapshot(s => {
     S[c] = s.docs.map(x => ({...x.data(), id: x.id})); S.got[c] = 1;

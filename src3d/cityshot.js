@@ -1,6 +1,6 @@
 const {chromium}=require('playwright');const fs=require('fs');
 (async()=>{fs.mkdirSync('png',{recursive:true});const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 const p=await b.newPage();p.on('console',m=>!m.text().includes('GL Driver')&&console.log('>',m.text().slice(0,300)));p.on('pageerror',e=>console.log('ERR',String(e.stack).slice(0,600)));
-await p.setContent('<body></body>');await p.addScriptTag({path:'../site/city.js'});const t=Date.now();
+await p.setContent('<body></body>');await p.addScriptTag({path:'../docs/city.js'});const t=Date.now();
 const o=await p.evaluate(async(W)=>{const d=document.createElement('div');document.body.append(d);const c=City.mount(d,{w:W[0],h:W[1],keep:1});const r=[];for(const [k,a] of W[2]){c.set(k);c.still(a);r.push(c.canvas.toDataURL('image/png'))}console.log('вызовы, треугольники',c.info().join(' '));return r},[+process.argv[2]||2640,+process.argv[3]||550,[[false,0],[true,0],[false,.7],[false,-.7]]]);
 ['city','city-n','city-r','city-l'].forEach((n,i)=>fs.writeFileSync('png/'+n+'.png',Buffer.from(o[i].split(',')[1],'base64')));console.log(Date.now()-t,'ms');await b.close();})().catch(e=>{console.log(String(e).slice(0,800));process.exit(1)});
