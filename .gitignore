@@ -1,0 +1,6 @@
+node_modules/
+src3d/png/
+src3d/render.bundle.js
+# личные данные сюда не кладём
+seed*.json
+moi-god-*.json
