@@ -607,7 +607,7 @@ async function start(st) {
   const use = n => window.claude && window.claude.use ? window.claude.use(n).catch(() => null) : Promise.resolve(null);
   use('downloads').then(d => { S.dl = d; render(true); });
   const db = await use('db');
-  if (!db) { $('#view').innerHTML = '<div class="head"><div class="wrap"><h1>Мой 2027 год</h1><p>Данные не открылись. Войдите в свой аккаунт Claude и обновите страницу.</p></div></div>'; return; }
+  if (!db) { $('#view').innerHTML = '<div class="head"><div class="wrap"><h1>Мой 2027 год</h1><p>Данные не открылись. Обновите страницу и войдите ещё раз.</p></div></div>'; return; }
   S.db = db; if (window.FIREBASE) route(); flushAll();
   const t = setTimeout(() => note(OFF), 10000);
   addEventListener('offline', () => note(OFF)); addEventListener('online', () => note(''));
